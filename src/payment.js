@@ -39,18 +39,22 @@ function makeUpiLink(scheme, path = '') {
 function setupPaymentMethods() {
   const upiId = document.getElementById('upiId');
   const upiQr = document.getElementById('upiQr');
+  const upiQrUnavailable = document.getElementById('upiQrUnavailable');
   upiId.textContent = config.upiId;
   document.getElementById('phonePeLink').href = makeUpiLink('phonepe', '//pay');
   document.getElementById('googlePayLink').href = makeUpiLink('gpay', '//upi/pay');
   document.getElementById('paytmLink').href = makeUpiLink('paytmmp', '//pay');
+  if (!config.upiQrUrl) {
+    upiQrUnavailable.hidden = false;
+    return;
+  }
   upiQr.onload = () => {
     upiQr.hidden = false;
+    upiQrUnavailable.hidden = true;
   };
   upiQr.onerror = () => {
     upiQr.hidden = true;
-    const feedback = document.getElementById('copyFeedback');
-    feedback.textContent = 'The official UPI QR code could not be loaded. Use a UPI app option or copy the UPI ID.';
-    feedback.classList.add('error');
+    upiQrUnavailable.hidden = false;
   };
   upiQr.src = config.upiQrUrl;
 }
@@ -78,11 +82,11 @@ function renderRegistration() {
     document.getElementById('finalRegistrationId').textContent = registration.registrationId;
     showNotice('');
   } else if (registration.paymentStatus === 'rejected') {
-    showNotice(config.upiId && config.upiQrUrl
+    showNotice(config.upiId
       ? 'The payment was not verified. If you have now completed the payment, submit a new verification request.'
       : paymentDetailsMissingMessage);
   } else if (paymentNotice.textContent.startsWith('The payment was not verified.')) {
-    showNotice(config.upiId && config.upiQrUrl ? '' : paymentDetailsMissingMessage);
+    showNotice(config.upiId ? '' : paymentDetailsMissingMessage);
   }
   scheduleStatusPolling();
 }
@@ -118,7 +122,7 @@ async function loadRegistrationStatus() {
     });
     if (error) throw error;
     registration = parsePaymentStatusResponse(data);
-    showNotice(config.upiId && config.upiQrUrl ? '' : paymentDetailsMissingMessage);
+    showNotice(config.upiId ? '' : paymentDetailsMissingMessage);
     renderRegistration();
   } catch (error) {
     showNotice(await getStatusRequestErrorMessage(error));
@@ -204,8 +208,8 @@ if (!reference) {
   }
 }
 
-if (config.upiId && config.upiQrUrl && isRegistrationReference(reference)) setupPaymentMethods();
-else if (!config.upiId || !config.upiQrUrl) showNotice(paymentDetailsMissingMessage);
+if (config.upiId && isRegistrationReference(reference)) setupPaymentMethods();
+else if (!config.upiId) showNotice(paymentDetailsMissingMessage);
 
 if (!supabase) {
   showNotice('Supabase is not configured. Please contact the CSPL admin team.');

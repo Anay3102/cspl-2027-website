@@ -76,11 +76,12 @@ Registration and payment workflow
 
 UPI payment details
 -------------------
-The supplied payment details are bundled as defaults: UPI ID
-pawaranay50-2@okicici and QR image assets/upi-qr.jpeg. PhonePe, Google Pay,
-Paytm and QR payments all use this same UPI ID and a ₹100 payment link. To use
-different details, set VITE_UPI_ID and VITE_UPI_QR_URL as optional build-time
-overrides. Clicking the payment confirmation button is not proof of payment.
+PhonePe, Google Pay, and Paytm use the configured UPI ID and a ₹100 payment
+link. Set VITE_UPI_ID as needed and optionally set VITE_UPI_QR_URL to display
+the official QR image. If no QR image is configured or it cannot be loaded,
+the payment page says the QR code will be available soon; UPI app links and
+copying the UPI ID remain available. Clicking the payment confirmation button
+is not proof of payment.
 
 Local development
 -----------------
@@ -97,8 +98,8 @@ GitHub Pages deployment
 1. In GitHub repository Settings > Pages, select GitHub Actions as the source.
 2. In Settings > Secrets and variables > Actions > Variables, add
    VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY. Optionally add VITE_UPI_ID and
-   VITE_UPI_QR_URL to override the bundled payment details. Never add a
-   Supabase service-role key.
+   VITE_UPI_QR_URL to configure the optional QR image. Never add a Supabase
+   service-role key.
 3. Push to the main branch or manually run the Deploy CSPL website workflow.
    The static build includes index.html, payment.html and admin.html.
 
