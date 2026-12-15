@@ -1,0 +1,8 @@
+[functions.submit-registration]
+verify_jwt = false
+
+[functions.confirm-payment]
+verify_jwt = false
+
+[functions.get-registration-status]
+verify_jwt = false

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f97316">
+<title>CSPL 2027 | Admin Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f5f2;--paper:#fff;--ink:#2a211b;--muted:#786b63;--deep:#431407;--orange:#f97316;--line:#eee3da;--soft:#fff7ed;--green:#166534;--red:#b42318}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tiro Devanagari Marathi',serif}header{background:#fffaf5;border-bottom:1px solid var(--line);padding:12px 0}.wrap{width:min(1200px,94%);margin:auto}.head{display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:12px;color:var(--deep);font-weight:900;text-decoration:none}.brand img{width:53px;height:53px;object-fit:contain;border-radius:50%}.brand small{display:block;color:#9a3412;font-size:10px}.btn{border:0;border-radius:10px;background:var(--orange);color:white;padding:11px 16px;font:800 12px 'Tiro Devanagari Marathi',serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.dark{background:var(--deep)}.btn.soft{background:#ffedd5;color:#9a3412}.btn.danger{background:#b42318}.btn:disabled{opacity:.55;cursor:not-allowed}.panel{padding:22px;border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 12px 30px #7c2d1208}main{padding:28px 0 60px}.section-title{margin:0 0 4px;color:var(--deep);font-size:27px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.login{max-width:430px;margin:55px auto}.login h1{margin-top:0}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:900}.field input,.toolbar input,.toolbar select{width:100%;padding:12px;border:1px solid #e5d8cd;border-radius:9px;background:#fffcf8;font:13px 'Tiro Devanagari Marathi',serif}.notice{min-height:22px;margin-top:12px;color:var(--red);font-size:12px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.metric{padding:17px;border-radius:13px;background:#fff;border:1px solid var(--line)}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:4px;color:#9a3412;font:900 25px Outfit,sans-serif}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:15px}.toolbar input{flex:1;min-width:220px}.toolbar select{width:auto;min-width:175px}.export{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:15px 0}.export .hint{width:100%;color:var(--muted);font-size:11px}.table-shell{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}table{width:100%;min-width:920px;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #f3e9e1;vertical-align:middle;font-size:11px}th{position:sticky;top:0;background:#ffedd5;color:#7c2d12;font-weight:900;white-space:nowrap}td img{width:58px;height:58px;border-radius:9px;object-fit:cover;background:#fff1df}.player-name{font-weight:900;color:var(--deep)}.subline{display:block;color:var(--muted);font-size:10px;margin-top:3px}.status{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:900;text-transform:capitalize}.status.pending{background:#fff7cc;color:#854d0e}.status.approved{background:#dcfce7;color:var(--green)}.status.rejected{background:#fee2e2;color:var(--red)}.row-actions{display:flex;gap:6px}.row-actions .btn{padding:8px 10px;font-size:10px}.details{max-width:260px;white-space:normal;line-height:1.55}.empty{text-align:center;padding:35px;color:var(--muted)}.error{color:var(--red)}.success{color:var(--green)}.loading{opacity:.6;pointer-events:none}
+@media(max-width:700px){.summary{grid-template-columns:repeat(2,1fr)}.head{align-items:flex-start}.panel{padding:16px}.section-title{font-size:22px}}
+@media print{header,.toolbar,.export,.row-actions,.select-column{display:none!important}body{background:#fff}.wrap{width:100%}}
+.status.awaiting_payment{background:#ffedd5;color:#9a3412}.status.verification_pending{background:#fff7cc;color:#854d0e}.status.verified{background:#dcfce7;color:var(--green)}
+@media(min-width:701px){.summary{grid-template-columns:repeat(5,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><a class="brand" href="./index.html"><img src="./assets/cspl-2027-logo.png" alt="CSPL logo"><span>CSPL 2027<small>छत्रपती शिवाजी चौक, उरुण-ईश्वरपूर • Admin</small></span></a><a class="btn soft" href="./index.html">मुख्यपृष्ठ</a></div></header>
+<main class="wrap">
+  <section class="panel login" id="loginPanel">
+    <h1 class="section-title">Admin Login</h1>
+    <p class="muted">नोंदणी आणि पेमेंट स्थिती पाहण्यासाठी अधिकृत प्रशासक म्हणून साइन इन करा.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">Admin email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn" id="loginButton" type="submit">साइन इन करा</button>
+    </form>
+    <div class="notice" id="loginNotice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="head"><div><h1 class="section-title">Player Registration Dashboard</h1><p class="muted">खासगी खेळाडू माहिती फक्त Supabase Auth मधील अधिकृत admins ना दिसते.</p></div><button class="btn dark" id="signOutButton" type="button">Sign out</button></div>
+    <div class="summary">
+      <div class="metric"><small>एकूण अर्ज</small><strong id="totalCount">0</strong></div>
+      <div class="metric"><small>Awaiting Payment</small><strong id="awaitingPaymentCount">0</strong></div>
+      <div class="metric"><small>Payment Verification Pending</small><strong id="pendingCount">0</strong></div>
+      <div class="metric"><small>Payment Verified</small><strong id="verifiedCount">0</strong><small>Verified payment total: ₹<span id="verifiedAmount">0</span></small></div>
+      <div class="metric"><small>Rejected</small><strong id="rejectedCount">0</strong></div>
+    </div>
+    <section class="panel">
+      <div class="toolbar">
+        <input id="searchInput" type="search" placeholder="खेळाडूचे नाव किंवा WhatsApp क्रमांक शोधा">
+        <select id="statusFilter" aria-label="Filter by payment status">
+          <option value="all">सर्व स्थिती</option><option value="awaiting_payment">Awaiting Payment</option><option value="verification_pending">Payment Verification Pending</option><option value="verified">Payment Verified</option><option value="rejected">Rejected</option>
+        </select>
+        <button class="btn soft" id="refreshButton" type="button">↻ Refresh</button>
+      </div>
+      <div class="export">
+        <span class="hint" id="exportHint">निवडलेले खेळाडू निर्यात होतील; निवड नसल्यास फिल्टरमधील सर्व खेळाडू निर्यात होतील.</span>
+        <button class="btn dark" data-export="pdf" type="button">PDF / Print</button>
+        <button class="btn dark" data-export="excel" type="button">Excel (.xlsx)</button>
+        <button class="btn dark" data-export="word" type="button">Word (.docx)</button>
+      </div>
+      <div class="notice" id="dashboardNotice" role="status" aria-live="polite"></div>
+      <div class="table-shell"><table>
+        <thead><tr><th class="select-column"><input id="selectAll" type="checkbox" aria-label="Select all visible"></th><th>Photo</th><th>Player / registration reference</th><th>WhatsApp</th><th>Role / details</th><th>Payment verification status</th><th>Registration date</th><th>Actions</th></tr></thead>
+        <tbody id="registrationRows"></tbody>
+      </table></div>
+      <div class="empty" id="emptyState" hidden>या फिल्टरमध्ये नोंदी उपलब्ध नाहीत.</div>
+    </section>
+  </section>
+</main>
+<script type="module" src="./src/admin.js"></script>
+</body>
+</html>
