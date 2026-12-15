@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#f97316">
   <meta name="referrer" content="no-referrer">
   <title>CSPL 2027 | Registration Payment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root{--ink:#2a211b;--muted:#786b63;--deep:#431407;--orange:#f97316;--line:#eee3da;--soft:#fff7ed;--green:#15803d}
     *{box-sizing:border-box}
@@ -60,6 +63,7 @@
     @media(max-width:720px){main{padding:25px 0 44px}.content{grid-template-columns:1fr;gap:24px}.header-inner{min-height:68px}.brand img{width:46px;height:46px}.home-link{font-size:11px}}
     @media(max-width:400px){.app-options{grid-template-columns:1fr}.app-option{min-height:48px;display:flex;justify-content:center;gap:8px}.app-option span{margin:0}}
   </style>
+  <link rel="stylesheet" href="./footer.css">
 </head>
 <body>
   <header>
@@ -126,6 +130,25 @@
       </div>
     </section>
   </main>
+  <footer class="cspl-footer">
+    <div class="cspl-footer-inner">
+      <div class="cspl-footer-brand">
+        <img class="cspl-footer-logo" src="./assets/cspl-2027-logo.png" alt="CSPL 2027 लोगो">
+        <div class="cspl-footer-copy">
+          <h2 class="cspl-footer-title">छत्रपती शिवाजी महाराज प्रीमियर लीग</h2>
+          <span class="cspl-footer-address">छत्रपती शिवाजी चौक, उरण-ईश्वरपूर • CSPL 2027</span>
+        </div>
+      </div>
+      <div class="enquiry" role="region" aria-labelledby="enquiryTitle">
+        <h2 id="enquiryTitle">संपर्क व अधिक माहितीसाठी</h2>
+        <div class="enquiry-list">
+          <div class="enquiry-person"><strong>अनय पवार</strong><a href="tel:8208576374"><span aria-hidden="true">📞</span> 8208576374</a></div>
+          <div class="enquiry-person"><strong>धैर्यशील पाटील</strong><a href="tel:9579020123"><span aria-hidden="true">📞</span> 9579020123</a></div>
+        </div>
+      </div>
+      <p class="cspl-footer-tagline">क्रिकेट • एकता • अभिमान • Admin</p>
+    </div>
+  </footer>
   <script type="module" src="./src/payment.js"></script>
 </body>
 </html>

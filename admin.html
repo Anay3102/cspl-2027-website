@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./footer.css">
 <style>
 :root{--bg:#f7f5f2;--paper:#fff;--ink:#2a211b;--muted:#786b63;--deep:#431407;--orange:#f97316;--line:#eee3da;--soft:#fff7ed;--green:#166534;--red:#b42318}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Tiro Devanagari Marathi',serif}header{background:#fffaf5;border-bottom:1px solid var(--line);padding:12px 0}.wrap{width:min(1200px,94%);margin:auto}.head{display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:12px;color:var(--deep);font-weight:900;text-decoration:none}.brand img{width:53px;height:53px;object-fit:contain;border-radius:50%}.brand small{display:block;color:#9a3412;font-size:10px}.btn{border:0;border-radius:10px;background:var(--orange);color:white;padding:11px 16px;font:800 12px 'Tiro Devanagari Marathi',serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.dark{background:var(--deep)}.btn.soft{background:#ffedd5;color:#9a3412}.btn.danger{background:#b42318}.btn:disabled{opacity:.55;cursor:not-allowed}.panel{padding:22px;border:1px solid var(--line);border-radius:17px;background:white;box-shadow:0 12px 30px #7c2d1208}main{padding:28px 0 60px}.section-title{margin:0 0 4px;color:var(--deep);font-size:27px}.muted{color:var(--muted);font-size:12px;line-height:1.6}.login{max-width:430px;margin:55px auto}.login h1{margin-top:0}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:900}.field input,.toolbar input,.toolbar select{width:100%;padding:12px;border:1px solid #e5d8cd;border-radius:9px;background:#fffcf8;font:13px 'Tiro Devanagari Marathi',serif}.notice{min-height:22px;margin-top:12px;color:var(--red);font-size:12px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.metric{padding:17px;border-radius:13px;background:#fff;border:1px solid var(--line)}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:4px;color:#9a3412;font:900 25px Outfit,sans-serif}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:15px}.toolbar input{flex:1;min-width:220px}.toolbar select{width:auto;min-width:175px}.export{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:15px 0}.export .hint{width:100%;color:var(--muted);font-size:11px}.table-shell{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#fff}table{width:100%;min-width:920px;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #f3e9e1;vertical-align:middle;font-size:11px}th{position:sticky;top:0;background:#ffedd5;color:#7c2d12;font-weight:900;white-space:nowrap}td img{width:58px;height:58px;border-radius:9px;object-fit:cover;background:#fff1df}.player-name{font-weight:900;color:var(--deep)}.subline{display:block;color:var(--muted);font-size:10px;margin-top:3px}.status{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:900;text-transform:capitalize}.status.pending{background:#fff7cc;color:#854d0e}.status.approved{background:#dcfce7;color:var(--green)}.status.rejected{background:#fee2e2;color:var(--red)}.row-actions{display:flex;gap:6px}.row-actions .btn{padding:8px 10px;font-size:10px}.details{max-width:260px;white-space:normal;line-height:1.55}.empty{text-align:center;padding:35px;color:var(--muted)}.error{color:var(--red)}.success{color:var(--green)}.loading{opacity:.6;pointer-events:none}
@@ -50,9 +51,9 @@
       </div>
       <div class="export">
         <span class="hint" id="exportHint">निवडलेले खेळाडू निर्यात होतील; निवड नसल्यास फिल्टरमधील सर्व खेळाडू निर्यात होतील.</span>
-        <button class="btn dark" data-export="pdf" type="button">PDF / Print</button>
-        <button class="btn dark" data-export="excel" type="button">Excel (.xlsx)</button>
-        <button class="btn dark" data-export="word" type="button">Word (.docx)</button>
+        <button class="btn dark" data-export="pdf" type="button">PDF – All Players Report</button>
+        <button class="btn dark" data-export="excel" type="button">Excel (.xlsx) – All Players Report</button>
+        <button class="btn dark" data-export="word" type="button">Word (.docx) – All Players Report</button>
       </div>
       <div class="notice" id="dashboardNotice" role="status" aria-live="polite"></div>
       <div class="table-shell"><table>
@@ -63,6 +64,25 @@
     </section>
   </section>
 </main>
+<footer class="cspl-footer">
+  <div class="cspl-footer-inner">
+    <div class="cspl-footer-brand">
+      <img class="cspl-footer-logo" src="./assets/cspl-2027-logo.png" alt="CSPL 2027 लोगो">
+      <div class="cspl-footer-copy">
+        <h2 class="cspl-footer-title">छत्रपती शिवाजी महाराज प्रीमियर लीग</h2>
+        <span class="cspl-footer-address">छत्रपती शिवाजी चौक, उरण-ईश्वरपूर • CSPL 2027</span>
+      </div>
+    </div>
+    <div class="enquiry" role="region" aria-labelledby="enquiryTitle">
+      <h2 id="enquiryTitle">संपर्क व अधिक माहितीसाठी</h2>
+      <div class="enquiry-list">
+        <div class="enquiry-person"><strong>अनय पवार</strong><a href="tel:8208576374"><span aria-hidden="true">📞</span> 8208576374</a></div>
+        <div class="enquiry-person"><strong>धैर्यशील पाटील</strong><a href="tel:9579020123"><span aria-hidden="true">📞</span> 9579020123</a></div>
+      </div>
+    </div>
+    <p class="cspl-footer-tagline">क्रिकेट • एकता • अभिमान • Admin</p>
+  </div>
+</footer>
 <script type="module" src="./src/admin.js"></script>
 </body>
 </html>

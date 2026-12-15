@@ -2,6 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import logoUrl from '../assets/cspl-2027-logo.png';
 import { config, supabaseConfigured } from './supabase-config.js';
 import { buildPlayerWorkbook } from './excel-report.js';
+import { buildPlayerReportHtml } from './player-report-pdf.js';
+import { buildPlayerReportWordDocument } from './player-report-word.js';
 
 const BUCKET = 'player-photos';
 const supabase = supabaseConfigured
@@ -265,25 +267,6 @@ function readableStatus(status) {
   return 'Awaiting Payment';
 }
 
-function reportFields(record) {
-  return [
-    ['Registration reference', record.id],
-    ['Registration ID', record.registration_id || 'Issued after payment verification'],
-    ['Player name', record.name],
-    ['Age', record.age],
-    ['Address', record.address],
-    ['WhatsApp number', record.whatsapp],
-    ['Player role', record.role],
-    ['Batting hand', record.batting_hand],
-    ['Bowling', formatBowling(record)],
-    ['Jersey / kit size', record.kit_size],
-    ['Payment status', readableStatus(record.payment_status)],
-    ['Registration date', displayDate(record.registered_at)],
-    ['Payment verification requested date', displayDate(record.payment_confirmation_requested_at)],
-    ['Payment verified date', displayDate(record.approved_at)],
-  ];
-}
-
 function formatBowling(record) {
   if (record.bowling_type === 'Do not bowl') return 'Nothing';
   if (['Right Hand', 'Left Hand', 'Nothing'].includes(record.bowling_type)) return record.bowling_type;
@@ -302,6 +285,7 @@ function downloadBlob(blob, filename) {
 }
 
 async function getPhotoBlob(record) {
+  if (!record.photo_path) return null;
   const { data, error } = await supabase.storage.from(BUCKET).download(record.photo_path);
   if (error) throw new Error(`"${record.name}" यांचा फोटो डाउनलोड करता आला नाही: ${error.message}`);
   return data;
@@ -340,10 +324,10 @@ async function prepareReportAssets(rows) {
   const logoDataUrl = await getLogoDataUrl();
   const prepared = await Promise.all(rows.map(async record => ({
     record,
-    photoBlob: await getPhotoBlob(record),
+    photoBlob: record.photo_path ? await getPhotoBlob(record) : null,
   })));
   await Promise.all(prepared.map(async item => {
-    item.photoDataUrl = await blobToDataUrl(item.photoBlob);
+    item.photoDataUrl = item.photoBlob ? await blobToDataUrl(item.photoBlob) : '';
   }));
   return { logoDataUrl, prepared };
 }
@@ -351,23 +335,28 @@ async function prepareReportAssets(rows) {
 function reportFileName(extension) {
   const status = selectedIds.size ? 'selected' : statusFilter.value;
   const date = new Date().toISOString().slice(0, 10);
-  return `CSPL-2027-players-${status}-${date}.${extension}`;
+  return `CSPL-2027-All-Players-Report-${status}-${date}.${extension}`;
+}
+
+function dataUrlToBytes(dataUrl) {
+  const [metadata, encoded] = dataUrl.split(',', 2);
+  if (metadata !== 'data:image/jpeg;base64' || !encoded) {
+    throw new Error('Report image data is not a JPEG image.');
+  }
+  const binary = atob(encoded);
+  return Uint8Array.from(binary, character => character.charCodeAt(0));
 }
 
 async function exportExcel(rows) {
-  const workbook = buildPlayerWorkbook(rows);
-  downloadBlob(new Blob([workbook], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), reportFileName('xlsx'));
-}
-
-function reportHtml(logo, prepared) {
-  const players = prepared.map(({ record, photoDataUrl }) => {
-    const photo = photoDataUrl;
-    const fields = reportFields(record).map(([label, value]) => `<tr><th>${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`).join('');
-    return `<article class="profile"><div class="top"><img class="logo" src="${logo}" alt="CSPL 2027"><div><h1>CSPL 2027</h1><p>Chhatrapati Shivaji Maharaj Premier League<br>Chhatrapati Shivaji Chowk, Urun-Ishwarpur</p></div></div><h2>Player Registration Profile</h2><div class="identity"><img src="${photo}" alt="Player photo"><div><strong>${escapeHtml(record.name)}</strong><span>Reference: ${escapeHtml(record.id)}</span><span>${escapeHtml(record.registration_id || 'Registration ID will be issued after payment verification')}</span><span class="payment ${escapeHtml(record.payment_status)}">${escapeHtml(readableStatus(record.payment_status))}</span></div></div><table>${fields}</table><footer>CSPL 2027 • Registration submitted ${escapeHtml(displayDate(record.registered_at))}</footer></article>`;
-  }).join('');
-  return `<!doctype html><html><head><meta charset="utf-8"><title>CSPL 2027 Player Registration Report</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet"><style>
-    @page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;color:#2a211b;font:11px 'Tiro Devanagari Marathi','Noto Sans Devanagari',sans-serif}.profile{min-height:260mm;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;padding:0 2mm}.profile:last-child{page-break-after:auto;break-after:auto}.top{display:flex;align-items:center;gap:14px;border-bottom:2px solid #9a3412;padding-bottom:9px}.logo{width:72px;height:72px;object-fit:contain}.top h1{margin:0;color:#7c2d12;font-size:23px}.top p{margin:5px 0 0;line-height:1.45;color:#786b63}.profile h2{margin:14px 0;color:#431407;font-size:17px}.identity{display:flex;align-items:center;gap:15px;margin-bottom:12px;padding:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px}.identity>img{width:104px;height:104px;object-fit:cover;border-radius:7px}.identity strong,.identity span{display:block;margin:4px 0}.identity strong{font-size:15px;color:#431407}.identity span{font-size:10px}.payment{display:inline-block!important;width:max-content;padding:4px 7px;border-radius:12px;font-weight:bold}.payment.awaiting_payment{background:#ffedd5;color:#9a3412}.payment.verification_pending{background:#fff7cc;color:#854d0e}.payment.verified{background:#dcfce7;color:#166534}.payment.rejected{background:#fee2e2;color:#b42318}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #e8ddd3;padding:6px 8px;vertical-align:top;overflow-wrap:anywhere;line-height:1.35}th{width:33%;text-align:left;background:#fff7ed;color:#7c2d12}footer{margin-top:12px;padding-top:7px;border-top:1px solid #e8ddd3;color:#786b63;font-size:9px}
-    </style></head><body>${players}</body></html>`;
+  const { logoDataUrl, prepared } = await prepareReportAssets(rows);
+  const workbook = buildPlayerWorkbook(rows, {
+    logoImage: dataUrlToBytes(logoDataUrl),
+    playerImages: prepared.map(item => item.photoDataUrl ? dataUrlToBytes(item.photoDataUrl) : null),
+  });
+  downloadBlob(
+    new Blob([workbook], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    reportFileName('xlsx'),
+  );
 }
 
 async function exportPdf(rows) {
@@ -375,136 +364,64 @@ async function exportPdf(rows) {
   const { jsPDF } = await import('jspdf');
   const { logoDataUrl, prepared } = await prepareReportAssets(rows);
   const frame = document.createElement('iframe');
-  frame.title = 'CSPL player report PDF renderer';
+  frame.title = 'CSPL all players report PDF renderer';
   Object.assign(frame.style, {
     position: 'fixed',
-    left: '-10000px',
+    left: '-1200px',
     top: '0',
-    width: '794px',
-    height: '1123px',
+    width: '1123px',
+    height: '794px',
     border: '0',
   });
   document.body.appendChild(frame);
   try {
     const reportDocument = frame.contentDocument;
-    if (!reportDocument) throw new Error('PDF रिपोर्ट तयार करता आली नाही.');
+    if (!reportDocument) throw new Error('PDF report could not be prepared.');
     reportDocument.open();
-    reportDocument.write(reportHtml(logoDataUrl, prepared));
+    reportDocument.write(buildPlayerReportHtml(logoDataUrl, prepared));
     reportDocument.close();
     await reportDocument.fonts.ready;
     await Promise.all(Array.from(reportDocument.images, image => image.decode()));
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-    const pageWidth = 210;
-    const pageHeight = 297;
-    for (let index = 0; index < prepared.length; index += 1) {
-      const profile = reportDocument.querySelectorAll('.profile')[index];
-      const canvas = await html2canvas(profile, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        windowWidth: 794,
-        windowHeight: 1123,
-      });
-      const scale = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
-      const width = canvas.width * scale;
-      const height = canvas.height * scale;
-      if (index > 0) pdf.addPage();
-      pdf.addImage(
-        canvas.toDataURL('image/jpeg', 0.9),
-        'JPEG',
-        (pageWidth - width) / 2,
-        (pageHeight - height) / 2,
-        width,
-        height,
-        undefined,
-        'FAST',
-      );
+    const pages = Array.from(reportDocument.querySelectorAll('.report-page'));
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
+    for (let index = 0; index < pages.length; index += 1) {
+      const page = pages[index];
+      const originalPosition = page.style.position;
+      const originalLeft = page.style.left;
+      const originalTop = page.style.top;
+      page.style.position = 'fixed';
+      page.style.left = '0';
+      page.style.top = '0';
+      try {
+        const canvas = await html2canvas(page, {
+          backgroundColor: '#ffffff',
+          scale: 2,
+          windowWidth: 1123,
+          windowHeight: 794,
+        });
+        if (index > 0) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
+      } finally {
+        page.style.position = originalPosition;
+        page.style.left = originalLeft;
+        page.style.top = originalTop;
+      }
     }
     pdf.save(reportFileName('pdf'));
-  } catch (error) {
-    throw error;
   } finally {
     frame.remove();
   }
 }
 
-function makeWordTable(record, { Table, TableRow, TableCell, Paragraph, TextRun, WidthType }) {
-  const rows = reportFields(record).map(([label, value]) => new TableRow({
-    children: [
-      new TableCell({
-        width: { size: 34, type: WidthType.PERCENTAGE },
-        children: [new Paragraph({ children: [new TextRun({ text: label, bold: true, color: '7C2D12' })] })],
-      }),
-      new TableCell({
-        width: { size: 66, type: WidthType.PERCENTAGE },
-        children: [new Paragraph({ children: [new TextRun(String(value ?? '—'))] })],
-      }),
-    ],
-  }));
-  return new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    rows,
-  });
-}
-
 async function exportWord(rows) {
-  const {
-    AlignmentType,
-    Document,
-    HeadingLevel,
-    ImageRun,
-    PageBreak,
-    Packer,
-    Paragraph,
-    Table,
-    TableCell,
-    TableRow,
-    TextRun,
-    WidthType,
-  } = await import('docx');
   const { logoDataUrl, prepared } = await prepareReportAssets(rows);
-  const logoBytes = new Uint8Array(await (await fetch(logoDataUrl)).arrayBuffer());
-  const children = [];
-
-  for (let index = 0; index < prepared.length; index += 1) {
-    const { record, photoBlob } = prepared[index];
-    if (index > 0) children.push(new Paragraph({ children: [new PageBreak()] }));
-    children.push(new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new ImageRun({ data: logoBytes, transformation: { width: 72, height: 72 } })],
-    }));
-    children.push(new Paragraph({
-      heading: HeadingLevel.HEADING_1,
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: 'CSPL 2027 Player Registration', bold: true, color: '7C2D12' })],
-    }));
-    children.push(new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun('Chhatrapati Shivaji Maharaj Premier League · Chhatrapati Shivaji Chowk, Urun-Ishwarpur')],
-    }));
-    children.push(new Paragraph({ text: 'Player Profile', heading: HeadingLevel.HEADING_2 }));
-    children.push(new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new ImageRun({
-        data: new Uint8Array(await photoBlob.arrayBuffer()),
-        transformation: { width: 112, height: 112 },
-      })],
-    }));
-    children.push(makeWordTable(record, { Table, TableRow, TableCell, Paragraph, TextRun, WidthType }));
-    children.push(new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: `CSPL 2027 · Registration submitted ${displayDate(record.registered_at)}`, size: 18, color: '786B63' })],
-    }));
-  }
-
-  const document = new Document({
-    creator: 'CSPL 2027',
-    title: 'CSPL 2027 Player Registration Report',
-    sections: [{ children }],
-  });
-  downloadBlob(
-    await Packer.toBlob(document),
-    reportFileName('docx'),
-  );
+  const logoBytes = dataUrlToBytes(logoDataUrl);
+  const playerPhotoBytes = prepared.map(item => (
+    item.photoDataUrl ? dataUrlToBytes(item.photoDataUrl) : null
+  ));
+  const document = await buildPlayerReportWordDocument(rows, logoBytes, playerPhotoBytes);
+  const { Packer } = await import('docx');
+  downloadBlob(await Packer.toBlob(document), reportFileName('docx'));
 }
 
 document.querySelectorAll('[data-export]').forEach(button => {
