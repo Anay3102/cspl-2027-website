@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import upiQrUrl from '../assets/upi-qr.jpeg';
 import { config, supabaseConfigured } from './supabase-config.js';
 import { isRegistrationReference, parsePaymentStatusResponse } from './payment-status.js';
 
@@ -25,29 +26,11 @@ function showNotice(message) {
   paymentNotice.hidden = !message;
 }
 
-function makeUpiLink(scheme, path = '') {
-  const parameters = new URLSearchParams({
-    pa: config.upiId,
-    pn: 'Anay Pawar',
-    am: '100.00',
-    cu: 'INR',
-    tn: `CSPL 2027 Registration ${reference}`,
-  });
-  return `${scheme}:${path}?${parameters.toString()}`;
-}
-
 function setupPaymentMethods() {
   const upiId = document.getElementById('upiId');
   const upiQr = document.getElementById('upiQr');
   const upiQrUnavailable = document.getElementById('upiQrUnavailable');
   upiId.textContent = config.upiId;
-  document.getElementById('phonePeLink').href = makeUpiLink('phonepe', '//pay');
-  document.getElementById('googlePayLink').href = makeUpiLink('gpay', '//upi/pay');
-  document.getElementById('paytmLink').href = makeUpiLink('paytmmp', '//pay');
-  if (!config.upiQrUrl) {
-    upiQrUnavailable.hidden = false;
-    return;
-  }
   upiQr.onload = () => {
     upiQr.hidden = false;
     upiQrUnavailable.hidden = true;
@@ -56,7 +39,7 @@ function setupPaymentMethods() {
     upiQr.hidden = true;
     upiQrUnavailable.hidden = false;
   };
-  upiQr.src = config.upiQrUrl;
+  upiQr.src = upiQrUrl;
 }
 
 function statusLabel(status) {
@@ -185,7 +168,7 @@ async function copyUpiId() {
       input.remove();
       if (!copied) throw new Error('Clipboard access is unavailable.');
     }
-    feedback.textContent = 'UPI ID copied.';
+    feedback.textContent = 'UPI ID copied successfully';
     feedback.classList.remove('error');
   } catch (error) {
     feedback.textContent = 'Could not copy the UPI ID. Please select and copy it manually.';
