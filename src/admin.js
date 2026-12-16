@@ -22,6 +22,7 @@ const selectAll = document.getElementById('selectAll');
 const selectedIds = new Set();
 let records = [];
 let photoUrls = new Map();
+let paymentScreenshotUrls = new Map();
 let busy = false;
 
 function escapeHtml(value) {
@@ -73,6 +74,7 @@ function renderRows() {
   registrationRows.innerHTML = rows.map(record => {
     const id = escapeHtml(record.id);
     const photoUrl = photoUrls.get(record.id);
+    const paymentScreenshotUrl = paymentScreenshotUrls.get(record.id);
     const state = escapeHtml(record.payment_status);
     const statusText = escapeHtml(readableStatus(record.payment_status));
     const batting = record.batting_hand;
@@ -87,7 +89,7 @@ function renderRows() {
       <td><span class="player-name">${escapeHtml(record.name)}</span><span class="subline">Reference: ${id}</span><span class="subline">${escapeHtml(record.registration_id || 'Final Registration ID after payment verification')}</span><details class="details"><summary>संपूर्ण माहिती</summary><div>वय: ${escapeHtml(record.age)}<br>पत्ता: ${escapeHtml(record.address)}<br>फलंदाजी: ${escapeHtml(batting)}<br>गोलंदाजी: ${escapeHtml(bowling)}<br>किट आकार: ${escapeHtml(record.kit_size)}<br>नोंदणी: ${escapeHtml(displayDate(record.registered_at))}${confirmationRequestedAt}${verifiedAt}</div></details></td>
       <td>${escapeHtml(record.whatsapp)}</td>
       <td>${escapeHtml(record.role)}<span class="subline">${escapeHtml(batting)}</span><span class="subline">${escapeHtml(bowling)} · ${escapeHtml(record.kit_size)}</span></td>
-      <td><span class="status ${state}">${statusText}</span></td>
+      <td><span class="status ${state}">${statusText}</span>${paymentScreenshotUrl ? `<a class="payment-evidence-link" href="${escapeHtml(paymentScreenshotUrl)}" target="_blank" rel="noopener noreferrer">View payment screenshot</a>` : ''}</td>
       <td>${escapeHtml(displayDate(record.registered_at))}</td>
       <td><div class="row-actions">
         ${record.payment_status === 'verification_pending' ? `<button class="btn" type="button" data-action="verified" data-id="${id}">Approve payment</button><button class="btn danger" type="button" data-action="rejected" data-id="${id}">Reject</button>` : ''}
@@ -114,7 +116,7 @@ async function loadRegistrations() {
     for (let offset = 0; ; offset += pageSize) {
       const { data, error } = await supabase
         .from('registrations')
-        .select('id, registration_id, name, age, address, whatsapp, role, batting_hand, bowling_type, bowling_arm, kit_size, photo_path, photo_url, payment_status, registered_at, payment_confirmation_requested_at, approved_at')
+        .select('id, registration_id, name, age, address, whatsapp, role, batting_hand, bowling_type, bowling_arm, kit_size, photo_path, photo_url, payment_screenshot_path, payment_status, registered_at, payment_confirmation_requested_at, approved_at')
         .order('registered_at', { ascending: false })
         .range(offset, offset + pageSize - 1);
       if (error) throw error;
@@ -125,6 +127,7 @@ async function loadRegistrations() {
       if (!records.some(record => record.id === id)) selectedIds.delete(id);
     }
     photoUrls = new Map();
+    paymentScreenshotUrls = new Map();
     if (records.length) {
       for (let offset = 0; offset < records.length; offset += 100) {
         const batch = records.slice(offset, offset + 100);
@@ -135,6 +138,21 @@ async function loadRegistrations() {
         const unavailable = signedPhotos.find(photo => photo.error || !photo.signedUrl);
         if (unavailable) throw new Error(`खेळाडूचा फोटो लोड करता आला नाही: ${unavailable.path || 'unknown file'}`);
         signedPhotos.forEach((photo, index) => photoUrls.set(batch[index].id, photo.signedUrl));
+      }
+      const recordsWithScreenshots = records.filter(record => record.payment_screenshot_path);
+      for (let offset = 0; offset < recordsWithScreenshots.length; offset += 100) {
+        const batch = recordsWithScreenshots.slice(offset, offset + 100);
+        const { data: signedScreenshots, error: screenshotError } = await supabase.storage
+          .from('payment-screenshots')
+          .createSignedUrls(batch.map(record => record.payment_screenshot_path), 600);
+        if (screenshotError) throw screenshotError;
+        const unavailable = signedScreenshots.find(screenshot => screenshot.error || !screenshot.signedUrl);
+        if (unavailable) {
+          throw new Error(`पेमेंट स्क्रीनशॉट लोड करता आला नाही: ${unavailable.path || 'unknown file'}`);
+        }
+        signedScreenshots.forEach((screenshot, index) => {
+          paymentScreenshotUrls.set(batch[index].id, screenshot.signedUrl);
+        });
       }
     }
     updateSummary();

@@ -8,7 +8,7 @@
   <title>CSPL 2027 | Registration Payment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root{--ink:#2a211b;--muted:#786b63;--deep:#431407;--orange:#f97316;--line:#eee3da;--soft:#fff7ed;--green:#15803d}
     *{box-sizing:border-box}
@@ -33,7 +33,7 @@
     .player-card div+div{border-top:1px solid var(--line)}
     .player-card dt{color:var(--muted);font-size:12px;font-weight:700}
     .player-card dd{margin:0;text-align:right;font-size:12px;font-weight:900;overflow-wrap:anywhere}
-    .fee{color:#c2410c;font-size:20px!important}
+    .fee{color:#c2410c;font-size:22px}
     .instructions{padding:16px;border:1px solid #fed7aa;border-radius:14px;background:var(--soft);font-size:12px;line-height:1.75}
     .instructions strong{color:var(--deep)}
     .instructions ol{margin:8px 0 0;padding-left:20px}
@@ -48,10 +48,14 @@
     .copy-button:hover{background:#fed7aa}
     .copy-feedback{min-height:18px;margin:6px 0 0;color:var(--green);font-size:11px}
     .copy-feedback.error{color:#991b1b}
+    .payment-screenshot{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fffcf8}
+    .payment-screenshot label{display:block;margin-bottom:8px;color:var(--deep);font-weight:900}
+    .payment-screenshot input{display:block;width:100%;min-height:48px;padding:9px;border:1px solid #e5d8cd;border-radius:9px;background:#fff;font:inherit}
+    .payment-screenshot-hint{margin:8px 0 0;color:var(--muted);font-size:14px}
+    .payment-screenshot-preview{display:block;width:min(100%,360px);max-height:360px;object-fit:contain;object-position:center;margin:14px auto 0;border:1px solid var(--line);border-radius:10px;background:#fff}
     .verify-button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--orange);color:white;font:900 14px 'Manrope',Arial,sans-serif;cursor:pointer;box-shadow:0 9px 22px #f9731638}
     .verify-button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
-    .confirmation,.confirmed,.notice{margin-top:18px;padding:16px;border-radius:13px;font-size:13px;line-height:1.7}
-    .confirmation{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534}
+    .confirmed,.notice{margin-top:18px;padding:16px;border-radius:13px;font-size:13px;line-height:1.7}
     .confirmed{border:1px solid #86efac;background:#dcfce7;color:#14532d;text-align:center}
     .confirmed strong{display:block;font-size:18px}
     .confirmed code{display:inline-block;margin-top:8px;padding:7px 10px;border-radius:8px;background:#fff;font-size:15px;font-weight:900}
@@ -59,6 +63,55 @@
     .refresh{display:block;margin:10px auto 0;border:0;background:transparent;color:#9a3412;font:800 12px 'Manrope',Arial,sans-serif;text-decoration:underline;cursor:pointer}
     [hidden]{display:none!important}
     @media(max-width:720px){main{padding:25px 0 44px}.content{grid-template-columns:1fr;gap:24px}.header-inner{min-height:68px}.brand img{width:46px;height:46px}.home-link{font-size:11px}}
+    body{font-family:Manrope,'Tiro Devanagari Marathi','Noto Serif Devanagari',sans-serif;font-size:16px;line-height:1.6}
+    .wrap{width:min(1040px,calc(100% - 32px))}
+    .brand{min-width:0;font-family:Manrope,'Tiro Devanagari Marathi','Noto Serif Devanagari',sans-serif;font-size:16px}
+    .brand span{min-width:0}
+    .brand small{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+    .home-link{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+    main{padding:clamp(24px,4vw,44px) 0 56px}
+    .hero{padding:clamp(22px,4vw,40px)}
+    h1{font-size:clamp(28px,4vw,42px);line-height:1.2}
+    .hero p{font-size:16px;line-height:1.65}
+    .content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,32px);padding:clamp(16px,4vw,40px)}
+    .content>div{min-width:0}
+    .player-card{min-width:0}
+    .player-card div{gap:10px;padding:12px}
+    .player-card dt{font-size:14px}
+    .player-card dd{font-size:16px;overflow-wrap:anywhere}
+    .eyebrow{font-size:14px}
+    .instructions{font-size:16px;line-height:1.65}
+    .instructions ol{padding-left:22px}
+    .instructions li{padding-left:2px}
+    .instructions li+li{margin-top:5px}
+    .payment-section-title{font-size:clamp(24px,3vw,32px);line-height:1.25}
+    .qr-heading{font-size:18px;line-height:1.4}
+    .qr-card{padding:clamp(14px,3vw,20px)}
+    .qr-card img{width:min(100%,280px);height:auto;aspect-ratio:1}
+    .upi-id{gap:10px}
+    .upi-label,.upi-id code{font-size:16px}
+    .copy-button,.verify-button{font-family:Manrope,'Tiro Devanagari Marathi',sans-serif;font-size:16px}
+    .copy-button{min-height:48px;padding:11px 14px}
+    .copy-feedback{font-size:14px;line-height:1.5}
+    .verify-button{min-height:52px;padding:14px}
+    .confirmed,.notice{font-size:16px;line-height:1.6}
+    .refresh{min-height:44px;font-size:16px}
+    @media(max-width:720px){
+      .content{grid-template-columns:minmax(0,1fr);gap:22px}
+      .header-inner{min-height:68px}
+      .home-link{font-size:16px}
+      .player-card{margin-bottom:18px}
+    }
+    @media(max-width:420px){
+      .header-inner{gap:8px}
+      .brand{gap:8px;font-size:14px}
+      .brand img{width:44px;height:44px}
+      .brand small{font-size:14px}
+      .home-link{font-size:14px}
+      .content{padding:16px}
+      .player-card div{padding:10px}
+      .qr-card img{width:min(100%,260px)}
+    }
   </style>
   <link rel="stylesheet" href="./footer.css">
 </head>
@@ -107,11 +160,14 @@
               <div class="upi-id"><span class="upi-label">UPI ID:</span><code id="upiId"></code><button class="copy-button" id="copyUpiButton" type="button">Copy UPI ID</button></div>
               <p class="copy-feedback" id="copyFeedback" role="status" aria-live="polite"></p>
             </div>
-            <button class="verify-button" id="confirmPaymentButton" type="button">I Have Completed Payment</button>
+            <div class="payment-screenshot">
+              <label for="paymentScreenshot">Payment Screenshot <span aria-hidden="true">*</span></label>
+              <input id="paymentScreenshot" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+              <p class="payment-screenshot-hint">Upload a JPG, JPEG, PNG, or WEBP screenshot (maximum 5 MB).</p>
+              <img class="payment-screenshot-preview" id="paymentScreenshotPreview" alt="Preview of uploaded payment screenshot" hidden>
+            </div>
+            <button class="verify-button" id="confirmPaymentButton" type="button" disabled>I Have Completed Payment</button>
           </section>
-          <div class="confirmation" id="verificationConfirmation" role="status" aria-live="polite" hidden>
-            Thank you! Your payment confirmation request has been submitted. Our admin team will verify your payment and confirm your registration.
-          </div>
           <div class="confirmed" id="registrationConfirmed" role="status" aria-live="polite" hidden>
             <strong>Registration Confirmed Successfully</strong>
             <span>Payment Verified</span>

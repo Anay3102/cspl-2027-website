@@ -8,6 +8,7 @@ export default defineConfig({
         home: 'index.html',
         admin: 'admin.html',
         payment: 'payment.html',
+        paymentSuccess: 'payment-success.html',
       },
     },
   },

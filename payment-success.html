@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f97316">
+  <meta name="referrer" content="no-referrer">
+  <title>CSPL 2027 | Payment Success</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./footer.css">
+  <style>
+    :root{--ink:#2a211b;--deep:#431407;--line:#eee3da}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f7f5f2;color:var(--ink);font-family:Manrope,'Tiro Devanagari Marathi','Noto Serif Devanagari',sans-serif;font-size:16px;line-height:1.6}
+    .wrap{width:min(1040px,calc(100% - 32px));margin:auto}
+    header{background:#fffaf5;border-bottom:1px solid var(--line)}
+    .header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0;color:var(--deep);font-weight:900;text-decoration:none}
+    .brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}
+    .brand span{min-width:0}
+    .brand small{display:block;margin-top:3px;color:#9a3412;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+    .home-link{min-height:44px;display:inline-flex;align-items:center;font-size:16px;font-weight:800;text-decoration:none}
+    main{padding:clamp(24px,4vw,44px) 0 56px}
+    .payment-shell{overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 24px 60px #7c2d1214}
+    .content{padding:clamp(16px,4vw,40px)}
+    .confirmation{margin-top:18px;padding:16px;border:1px solid #bbf7d0;border-radius:13px;background:#f0fdf4;color:#166534;font-size:clamp(17px,2vw,20px);font-weight:800;line-height:1.6}
+    .confirmation-status{font-size:clamp(19px,2.5vw,24px)}
+    @media(max-width:720px){.header-inner{min-height:68px}}
+    @media(max-width:420px){.header-inner{gap:8px}.brand{gap:8px;font-size:14px}.brand img{width:44px;height:44px}.brand small{font-size:14px}.home-link{font-size:14px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html#home">
+        <img src="./assets/cspl-2027-logo.png" alt="CSPL 2027 logo">
+        <span>CSPL 2027<small>छत्रपती शिवाजी चौक, उरुण-ईश्वरपूर</small></span>
+      </a>
+      <a class="home-link" href="./index.html#home">Back to Home</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="payment-shell" aria-label="Payment submission status">
+      <div class="content">
+        <div class="confirmation" role="status" aria-live="polite">
+          <span class="confirmation-status">Payment Details Submitted Successfully!</span><br>
+          <span class="confirmation-status">Awaiting Admin Approval</span><br>
+          <span>आपली पेमेंट माहिती प्राप्त झाली आहे. CSPL Admin Team कडून पडताळणी झाल्यानंतर आपली नोंदणी निश्चित केली जाईल.</span><br>
+          <span>धन्यवाद!</span><br>
+          <span>CSPL Admin Team</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="cspl-footer">
+    <div class="cspl-footer-inner">
+      <div class="cspl-footer-brand">
+        <img class="cspl-footer-logo" src="./assets/cspl-2027-logo.png" alt="CSPL 2027 लोगो">
+        <div class="cspl-footer-copy">
+          <h2 class="cspl-footer-title">छत्रपती शिवाजी महाराज प्रीमियर लीग</h2>
+          <span class="cspl-footer-address">छत्रपती शिवाजी चौक, उरण-ईश्वरपूर • CSPL 2027</span>
+        </div>
+      </div>
+      <div class="enquiry" role="region" aria-labelledby="enquiryTitle">
+        <h2 id="enquiryTitle">संपर्क व अधिक माहितीसाठी</h2>
+        <div class="enquiry-list">
+          <div class="enquiry-person"><strong>अनय पवार</strong><a href="tel:8208576374"><span aria-hidden="true">📞</span> 8208576374</a></div>
+          <div class="enquiry-person"><strong>धैर्यशील पाटील</strong><a href="tel:9579020123"><span aria-hidden="true">📞</span> 9579020123</a></div>
+        </div>
+      </div>
+      <p class="cspl-footer-tagline">क्रिकेट • एकता • अभिमान • Admin</p>
+    </div>
+  </footer>
+</body>
+</html>

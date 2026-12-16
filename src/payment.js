@@ -1,25 +1,33 @@
 import { createClient } from '@supabase/supabase-js';
 import upiQrUrl from '../assets/upi-qr.jpeg';
+import {
+  encodePaymentScreenshot,
+  inspectPaymentScreenshot,
+} from '../supabase/functions/_shared/payment-screenshot.mjs';
 import { config, supabaseConfigured } from './supabase-config.js';
 import { isRegistrationReference, parsePaymentStatusResponse } from './payment-status.js';
 
 const supabase = supabaseConfigured
   ? createClient(config.supabaseUrl, config.supabaseAnonKey)
   : null;
-const confirmationMessage = 'Thank you! Your payment confirmation request has been submitted. Our admin team will verify your payment and confirm your registration.';
 const paymentDetailsMissingMessage = 'The official UPI payment details are not configured. Please contact the CSPL admin team.';
 const statusRequestErrorMessage = 'Registration status could not be loaded. Please try again.';
 const paymentMethods = document.getElementById('paymentMethods');
 const confirmPaymentButton = document.getElementById('confirmPaymentButton');
 const paymentNotice = document.getElementById('paymentNotice');
-const verificationConfirmation = document.getElementById('verificationConfirmation');
 const registrationConfirmed = document.getElementById('registrationConfirmed');
 const paymentStatusText = document.getElementById('paymentStatus');
+const paymentScreenshotInput = document.getElementById('paymentScreenshot');
+const paymentScreenshotPreview = document.getElementById('paymentScreenshotPreview');
 let reference = '';
 let registration = null;
 let loading = false;
 let confirming = false;
 let pollTimer = null;
+let selectedPaymentScreenshot = null;
+let selectedScreenshotMimeType = '';
+let screenshotPreviewUrl = '';
+let screenshotSelectionSequence = 0;
 
 function showNotice(message) {
   paymentNotice.textContent = message;
@@ -42,6 +50,50 @@ function setupPaymentMethods() {
   upiQr.src = upiQrUrl;
 }
 
+function updateConfirmationControls() {
+  const isVerificationPending = registration?.paymentStatus === 'verification_pending';
+  const canSubmit = ['awaiting_payment', 'rejected'].includes(registration?.paymentStatus);
+  confirmPaymentButton.disabled = confirming || !canSubmit || !selectedPaymentScreenshot;
+  paymentScreenshotInput.disabled = confirming || isVerificationPending;
+}
+
+async function handlePaymentScreenshotChange() {
+  const sequence = ++screenshotSelectionSequence;
+  const file = paymentScreenshotInput.files?.[0] || null;
+  selectedPaymentScreenshot = null;
+  selectedScreenshotMimeType = '';
+  if (screenshotPreviewUrl) URL.revokeObjectURL(screenshotPreviewUrl);
+  screenshotPreviewUrl = '';
+  paymentScreenshotPreview.removeAttribute('src');
+  paymentScreenshotPreview.hidden = true;
+  updateConfirmationControls();
+  if (!file) return;
+
+  let candidatePreviewUrl = '';
+  try {
+    const type = await inspectPaymentScreenshot(file);
+    candidatePreviewUrl = URL.createObjectURL(file);
+    paymentScreenshotPreview.src = candidatePreviewUrl;
+    await paymentScreenshotPreview.decode();
+    if (sequence !== screenshotSelectionSequence) {
+      URL.revokeObjectURL(candidatePreviewUrl);
+      return;
+    }
+    selectedPaymentScreenshot = file;
+    selectedScreenshotMimeType = type.mimeType;
+    screenshotPreviewUrl = candidatePreviewUrl;
+    paymentScreenshotPreview.hidden = false;
+    showNotice('');
+  } catch (error) {
+    if (candidatePreviewUrl) URL.revokeObjectURL(candidatePreviewUrl);
+    if (sequence !== screenshotSelectionSequence) return;
+    paymentScreenshotPreview.removeAttribute('src');
+    paymentScreenshotInput.value = '';
+    showNotice(error.message || 'Choose a valid payment screenshot before submitting.');
+  }
+  updateConfirmationControls();
+}
+
 function statusLabel(status) {
   if (status === 'verification_pending') return 'Payment Verification Pending';
   if (status === 'verified') return 'Payment Verified';
@@ -56,11 +108,10 @@ function renderRegistration() {
 
   const isVerified = registration.paymentStatus === 'verified';
   const isVerificationPending = registration.paymentStatus === 'verification_pending';
-  paymentMethods.hidden = isVerified;
-  verificationConfirmation.hidden = !isVerificationPending;
+  paymentMethods.hidden = isVerified || isVerificationPending;
   registrationConfirmed.hidden = !isVerified;
-  confirmPaymentButton.disabled = confirming || isVerificationPending;
   confirmPaymentButton.textContent = isVerificationPending ? 'Confirmation Submitted' : 'I Have Completed Payment';
+  updateConfirmationControls();
   if (isVerified) {
     document.getElementById('finalRegistrationId').textContent = registration.registrationId;
     showNotice('');
@@ -115,6 +166,10 @@ async function loadRegistrationStatus() {
 }
 
 async function requestPaymentVerification() {
+  if (!selectedPaymentScreenshot) {
+    showNotice('Upload a valid payment screenshot before submitting.');
+    return;
+  }
   if (
     !supabase
     || confirming
@@ -123,11 +178,15 @@ async function requestPaymentVerification() {
   ) return;
 
   confirming = true;
-  confirmPaymentButton.disabled = true;
+  updateConfirmationControls();
   showNotice('');
   try {
+    const paymentScreenshot = await encodePaymentScreenshot(
+      selectedPaymentScreenshot,
+      selectedScreenshotMimeType,
+    );
     const { data, error } = await supabase.functions.invoke('confirm-payment', {
-      body: { reference },
+      body: { reference, paymentScreenshot },
     });
     if (error) throw error;
     if (
@@ -141,13 +200,12 @@ async function requestPaymentVerification() {
       return;
     }
     registration.paymentStatus = 'verification_pending';
-    renderRegistration();
-    verificationConfirmation.textContent = confirmationMessage;
+    window.location.replace('./payment-success.html');
   } catch (error) {
     showNotice(error.message || 'The payment confirmation request could not be submitted. Please try again.');
   } finally {
     confirming = false;
-    confirmPaymentButton.disabled = registration?.paymentStatus === 'verification_pending';
+    updateConfirmationControls();
   }
 }
 
@@ -178,6 +236,7 @@ async function copyUpiId() {
 }
 
 document.getElementById('copyUpiButton').addEventListener('click', copyUpiId);
+paymentScreenshotInput.addEventListener('change', handlePaymentScreenshotChange);
 confirmPaymentButton.addEventListener('click', requestPaymentVerification);
 document.getElementById('refreshStatusButton').addEventListener('click', loadRegistrationStatus);
 

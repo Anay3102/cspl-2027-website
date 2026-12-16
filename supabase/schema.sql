@@ -38,6 +38,10 @@ create table if not exists public.registrations (
   kit_size text not null check (kit_size in ('XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL')),
   photo_path text not null check (photo_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'),
   photo_url text not null,
+  payment_screenshot_path text check (
+    payment_screenshot_path is null
+    or payment_screenshot_path ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}[.](jpg|png|webp)$'
+  ),
   payment_status text not null default 'awaiting_payment'
     check (payment_status in ('awaiting_payment', 'verification_pending', 'verified', 'rejected')),
   consent_accepted_at timestamptz not null default now(),
@@ -132,7 +136,12 @@ alter table public.registration_rate_limits enable row level security;
 revoke all on public.registration_rate_limits from anon, authenticated;
 grant all on public.registration_rate_limits to service_role;
 
-create or replace function public.request_payment_verification(p_registration_ref uuid)
+drop function if exists public.request_payment_verification(uuid);
+
+create or replace function public.request_payment_verification(
+  p_registration_ref uuid,
+  p_payment_screenshot_path text
+)
 returns text
 language plpgsql
 security definer
@@ -141,6 +150,12 @@ as $$
 declare
   current_status text;
 begin
+  if p_payment_screenshot_path is null
+    or p_payment_screenshot_path !~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}[.](jpg|png|webp)$'
+    or split_part(p_payment_screenshot_path, '/', 1) <> p_registration_ref::text then
+    raise exception 'A valid payment screenshot is required.';
+  end if;
+
   select payment_status into current_status
   from public.registrations
   where id = p_registration_ref
@@ -153,17 +168,20 @@ begin
   if current_status in ('awaiting_payment', 'rejected') then
     update public.registrations
     set payment_status = 'verification_pending',
+        payment_screenshot_path = p_payment_screenshot_path,
         payment_confirmation_requested_at = now()
     where id = p_registration_ref;
-    return 'verification_pending';
+  else
+    raise exception 'Payment details have already been submitted or approved.'
+      using errcode = 'P0001';
   end if;
 
-  return current_status;
+  return 'verification_pending';
 end;
 $$;
 
-revoke all on function public.request_payment_verification(uuid) from public;
-grant execute on function public.request_payment_verification(uuid) to service_role;
+revoke all on function public.request_payment_verification(uuid, text) from public;
+grant execute on function public.request_payment_verification(uuid, text) to service_role;
 
 alter table public.admin_users enable row level security;
 alter table public.registrations enable row level security;
@@ -247,7 +265,25 @@ set public = false,
     file_size_limit = 5242880,
     allowed_mime_types = array['image/jpeg'];
 
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'payment-screenshots',
+  'payment-screenshots',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
 drop policy if exists "Admins can view player photos" on storage.objects;
 create policy "Admins can view player photos"
   on storage.objects for select to authenticated
   using (bucket_id = 'player-photos' and public.is_cspl_admin());
+
+drop policy if exists "Admins can view payment screenshots" on storage.objects;
+create policy "Admins can view payment screenshots"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'payment-screenshots' and public.is_cspl_admin());
