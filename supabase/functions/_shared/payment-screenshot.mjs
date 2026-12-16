@@ -13,7 +13,7 @@ const EXTENSION_TYPES = new Map([
   ['webp', 'image/webp'],
 ]);
 
-function hasExpectedSignature(bytes, mimeType) {
+export function hasExpectedSignature(bytes, mimeType) {
   if (mimeType === 'image/jpeg') {
     return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   }

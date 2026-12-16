@@ -65,7 +65,7 @@ function updateSummary() {
   document.getElementById('pendingCount').textContent = String(count('verification_pending'));
   const verified = count('verified');
   document.getElementById('verifiedCount').textContent = String(verified);
-  document.getElementById('verifiedAmount').textContent = String(verified * 100);
+  document.getElementById('verifiedAmount').textContent = String(verified * 199);
   document.getElementById('rejectedCount').textContent = String(count('rejected'));
 }
 

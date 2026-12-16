@@ -9,26 +9,213 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./cspl-design-system.css">
   <link rel="stylesheet" href="./footer.css">
   <style>
-    :root{--ink:#2a211b;--deep:#431407;--line:#eee3da}
-    *{box-sizing:border-box}
-    body{margin:0;background:#f7f5f2;color:var(--ink);font-family:Manrope,'Tiro Devanagari Marathi','Noto Serif Devanagari',sans-serif;font-size:16px;line-height:1.6}
-    .wrap{width:min(1040px,calc(100% - 32px));margin:auto}
-    header{background:#fffaf5;border-bottom:1px solid var(--line)}
-    .header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-    .brand{display:flex;align-items:center;gap:12px;min-width:0;color:var(--deep);font-weight:900;text-decoration:none}
-    .brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}
-    .brand span{min-width:0}
-    .brand small{display:block;margin-top:3px;color:#9a3412;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
-    .home-link{min-height:44px;display:inline-flex;align-items:center;font-size:16px;font-weight:800;text-decoration:none}
-    main{padding:clamp(24px,4vw,44px) 0 56px}
-    .payment-shell{overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 24px 60px #7c2d1214}
-    .content{padding:clamp(16px,4vw,40px)}
-    .confirmation{margin-top:18px;padding:16px;border:1px solid #bbf7d0;border-radius:13px;background:#f0fdf4;color:#166534;font-size:clamp(17px,2vw,20px);font-weight:800;line-height:1.6}
-    .confirmation-status{font-size:clamp(19px,2.5vw,24px)}
-    @media(max-width:720px){.header-inner{min-height:68px}}
-    @media(max-width:420px){.header-inner{gap:8px}.brand{gap:8px;font-size:14px}.brand img{width:44px;height:44px}.brand small{font-size:14px}.home-link{font-size:14px}}
+    body {
+      margin: 0;
+      background: var(--cspl-bg-warm, #f7f5f2);
+      color: var(--cspl-ink, #292524);
+      font-family: var(--cspl-font-ui);
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .wrap {
+      width: min(1040px, calc(100% - 32px));
+      margin: auto;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--cspl-line-warm);
+      box-shadow: 0 1px 0 rgba(28, 25, 23, 0.04);
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      color: var(--cspl-charcoal-mid, #292524);
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    .brand img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .brand span {
+      min-width: 0;
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 3px;
+      color: var(--cspl-orange-deep, #ea580c);
+      font-size: 14px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .home-link {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      text-decoration: none;
+      color: var(--cspl-charcoal-mid);
+    }
+
+    .home-link:hover {
+      color: var(--cspl-orange);
+    }
+
+    main {
+      display: flex;
+      flex: 1 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(32px, 6vw, 72px) 0;
+    }
+
+    .payment-shell {
+      width: min(100%, 800px);
+      overflow: hidden;
+      border: 1px solid var(--cspl-line-warm);
+      border-radius: var(--cspl-radius-xl);
+      background: #fff;
+      box-shadow: var(--cspl-shadow-lg);
+    }
+
+    .content {
+      padding: clamp(20px, 5vw, 52px);
+    }
+
+    .confirmation {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: clamp(22px, 4vw, 36px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--cspl-radius-md);
+      background: linear-gradient(165deg, var(--cspl-charcoal) 0%, #292524 45%, #431407 100%);
+      text-align: center;
+      font-size: clamp(16px, 2vw, 19px);
+      font-weight: 700;
+      line-height: 1.75;
+      box-shadow: var(--cspl-shadow-md);
+    }
+
+    .confirmation > br {
+      display: none;
+    }
+
+    .confirmation > span {
+      display: block;
+    }
+
+    .success-check {
+      display: grid;
+      place-items: center;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      background: var(--cspl-green, #16a34a);
+      box-shadow: 0 14px 32px rgba(22, 163, 74, 0.35);
+    }
+
+    .success-check svg {
+      width: 42px;
+      height: 42px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .confirmation-status {
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .confirmation-status--success {
+      color: #22c55e;
+    }
+
+    .confirmation-status--pending {
+      color: var(--cspl-red, #dc2626);
+    }
+
+    .confirmation-status + .confirmation-status {
+      margin-top: 5px;
+    }
+
+    .confirmation-status ~ .confirmation-copy {
+      margin-top: 12px;
+    }
+
+    .confirmation-copy {
+      color: #fff;
+      font-family: var(--cspl-font-marathi);
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .header-inner {
+        min-height: 68px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .header-inner {
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .brand img {
+        width: 44px;
+        height: 44px;
+      }
+
+      .brand small {
+        font-size: 14px;
+      }
+
+      .home-link {
+        font-size: 14px;
+      }
+
+      .success-check {
+        width: 72px;
+        height: 72px;
+        margin-bottom: 18px;
+      }
+
+      .success-check svg {
+        width: 38px;
+        height: 38px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -45,11 +232,14 @@
     <section class="payment-shell" aria-label="Payment submission status">
       <div class="content">
         <div class="confirmation" role="status" aria-live="polite">
-          <span class="confirmation-status">Payment Details Submitted Successfully!</span><br>
-          <span class="confirmation-status">Awaiting Admin Approval</span><br>
-          <span>आपली पेमेंट माहिती प्राप्त झाली आहे. CSPL Admin Team कडून पडताळणी झाल्यानंतर आपली नोंदणी निश्चित केली जाईल.</span><br>
-          <span>धन्यवाद!</span><br>
-          <span>CSPL Admin Team</span>
+          <div class="success-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><path d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <span class="confirmation-status confirmation-status--success">Payment Details Submitted Successfully!</span><br>
+          <span class="confirmation-status confirmation-status--pending">Awaiting Admin Approval</span><br>
+          <span class="confirmation-copy">आपली पेमेंट माहिती प्राप्त झाली आहे. CSPL Admin Team कडून पडताळणी झाल्यानंतर आपली नोंदणी निश्चित केली जाईल.</span><br>
+          <span class="confirmation-copy">धन्यवाद!</span><br>
+          <span class="confirmation-copy">CSPL Admin Team</span>
         </div>
       </div>
     </section>

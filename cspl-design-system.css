@@ -1,0 +1,154 @@
+/* CSPL 2027 — shared design tokens & primitives (no layout for specific pages) */
+:root {
+  --cspl-orange: #f97316;
+  --cspl-orange-hover: #fb923c;
+  --cspl-orange-deep: #ea580c;
+  --cspl-orange-muted: #ffedd5;
+  --cspl-charcoal: #1c1917;
+  --cspl-charcoal-mid: #292524;
+  --cspl-charcoal-soft: #44403c;
+  --cspl-ink: #292524;
+  --cspl-muted: #78716c;
+  --cspl-paper: #ffffff;
+  --cspl-bg: #fafaf9;
+  --cspl-bg-warm: #f7f5f2;
+  --cspl-line: #e7e5e4;
+  --cspl-line-warm: #eee3da;
+  --cspl-soft: #fff7ed;
+  --cspl-green: #16a34a;
+  --cspl-green-dark: #15803d;
+  --cspl-red: #dc2626;
+  --cspl-red-dark: #b91c1c;
+  --cspl-radius-sm: 12px;
+  --cspl-radius-md: 16px;
+  --cspl-radius-lg: 20px;
+  --cspl-radius-xl: 24px;
+  --cspl-shadow-sm: 0 4px 14px rgba(28, 25, 23, 0.06);
+  --cspl-shadow-md: 0 12px 40px rgba(28, 25, 23, 0.08);
+  --cspl-shadow-lg: 0 24px 60px rgba(28, 25, 23, 0.1);
+  --cspl-shadow-orange: 0 9px 22px rgba(249, 115, 22, 0.22);
+  --cspl-font-ui: Manrope, 'Tiro Devanagari Marathi', 'Noto Serif Devanagari', sans-serif;
+  --cspl-font-display: Outfit, Manrope, sans-serif;
+  --cspl-font-marathi: 'Tiro Devanagari Marathi', 'Noto Serif Devanagari', serif;
+  --cspl-touch: 48px;
+  --cspl-wrap: min(1160px, calc(100% - 32px));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Secondary pages: minimal header pattern */
+.cspl-page-header {
+  background: var(--cspl-paper);
+  border-bottom: 1px solid var(--cspl-line-warm);
+}
+
+.cspl-page-header-inner {
+  width: var(--cspl-wrap);
+  margin: 0 auto;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cspl-page-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--cspl-charcoal-mid);
+  font-family: var(--cspl-font-ui);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.cspl-page-brand img {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.cspl-page-brand small {
+  display: block;
+  margin-top: 3px;
+  color: var(--cspl-orange-deep);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.cspl-page-link {
+  min-height: var(--cspl-touch);
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--cspl-font-ui);
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--cspl-charcoal-mid);
+}
+
+.cspl-page-link:hover {
+  color: var(--cspl-orange);
+}
+
+.cspl-shell-card {
+  overflow: hidden;
+  border: 1px solid var(--cspl-line-warm);
+  border-radius: var(--cspl-radius-xl);
+  background: var(--cspl-paper);
+  box-shadow: var(--cspl-shadow-lg);
+}
+
+.cspl-hero-band {
+  padding: clamp(22px, 4vw, 40px) clamp(20px, 5vw, 44px);
+  background: linear-gradient(115deg, var(--cspl-charcoal) 0%, #431407 55%, #7c2d12 100%);
+  color: #fff;
+}
+
+.cspl-eyebrow {
+  color: var(--cspl-orange-muted);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 420px) {
+  .cspl-page-header-inner {
+    min-height: 68px;
+    gap: 8px;
+  }
+
+  .cspl-page-brand {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .cspl-page-brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cspl-page-link {
+    font-size: 14px;
+  }
+}

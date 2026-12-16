@@ -6,6 +6,7 @@ import {
   inspectPaymentScreenshot,
   MAX_PAYMENT_SCREENSHOT_BYTES,
 } from '../supabase/functions/_shared/payment-screenshot.mjs';
+import { parseConfirmPaymentRequest } from '../supabase/functions/_shared/confirm-payment-request.mjs';
 
 const signatures = {
   jpg: [0xff, 0xd8, 0xff, 0x00],
@@ -26,12 +27,19 @@ test('decodes supported screenshot formats and detects their storage types', () 
   }
 });
 
-test('encodes an inspected screenshot into the payload format required by the Edge Function', async () => {
+test('legacy base64 encoding round-trips for validation helpers only', async () => {
   const file = new Blob([Uint8Array.from(signatures.png)]);
   const encoded = await encodePaymentScreenshot(file, 'image/png');
   const decoded = decodePaymentScreenshot(encoded);
   assert.equal(decoded.mimeType, 'image/png');
   assert.deepEqual([...decoded.bytes], signatures.png);
+  assert.throws(
+    () => parseConfirmPaymentRequest({
+      reference: 'a3f1c2d4-5e6f-4789-a012-3456789abcde',
+      paymentScreenshot: encoded,
+    }),
+    /स्टोरेज/,
+  );
 });
 
 test('validates screenshot filename, MIME type, size, and image signature', async () => {

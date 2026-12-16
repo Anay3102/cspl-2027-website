@@ -1,9 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import upiQrUrl from '../assets/upi-qr.jpeg';
 import {
-  encodePaymentScreenshot,
   inspectPaymentScreenshot,
-} from '../supabase/functions/_shared/payment-screenshot.mjs';
+  PAYMENT_SCREENSHOT_BUCKET,
+  uploadPaymentScreenshotToStorage,
+  PaymentScreenshotUploadError,
+} from './payment-screenshot-upload.js';
 import { config, supabaseConfigured } from './supabase-config.js';
 import { isRegistrationReference, parsePaymentStatusResponse } from './payment-status.js';
 
@@ -125,8 +127,12 @@ function renderRegistration() {
   scheduleStatusPolling();
 }
 
-async function getStatusRequestErrorMessage(error) {
+async function getInvokeErrorMessage(error, fallback) {
   if (error?.context instanceof Response) {
+    const { status } = error.context;
+    if (status === 413) {
+      return 'The payment request was too large. Please refresh the page and submit again.';
+    }
     try {
       const body = await error.context.json();
       if (typeof body?.error === 'string') return body.error;
@@ -134,7 +140,11 @@ async function getStatusRequestErrorMessage(error) {
       // Fall back to the SDK error when the response body is not JSON.
     }
   }
-  return error?.message || statusRequestErrorMessage;
+  return error?.message || fallback;
+}
+
+async function getStatusRequestErrorMessage(error) {
+  return getInvokeErrorMessage(error, statusRequestErrorMessage);
 }
 
 function scheduleStatusPolling() {
@@ -180,33 +190,50 @@ async function requestPaymentVerification() {
   confirming = true;
   updateConfirmationControls();
   showNotice('');
+  let uploadedStoragePath = '';
   try {
-    const paymentScreenshot = await encodePaymentScreenshot(
+    const uploadResult = await uploadPaymentScreenshotToStorage(
+      supabase,
+      reference,
       selectedPaymentScreenshot,
-      selectedScreenshotMimeType,
     );
+    uploadedStoragePath = uploadResult.storagePath;
+
     const { data, error } = await supabase.functions.invoke('confirm-payment', {
-      body: { reference, paymentScreenshot },
+      body: {
+        reference,
+        paymentScreenshotPath: uploadedStoragePath,
+      },
     });
     if (error) throw error;
-    if (
-      data?.submitted !== true
-      || !['verification_pending', 'verified'].includes(data.paymentStatus)
-    ) {
+    if (data?.submitted !== true || data.paymentStatus !== 'verification_pending') {
       throw new Error('The payment confirmation was not accepted. Please try again.');
     }
-    if (data.paymentStatus === 'verified') {
-      await loadRegistrationStatus();
-      return;
-    }
+    uploadedStoragePath = '';
     registration.paymentStatus = 'verification_pending';
     window.location.replace('./payment-success.html');
   } catch (error) {
-    showNotice(error.message || 'The payment confirmation request could not be submitted. Please try again.');
+    showNotice(await getPaymentSubmissionErrorMessage(error));
   } finally {
+    if (uploadedStoragePath) {
+      supabase.storage.from(PAYMENT_SCREENSHOT_BUCKET).remove([uploadedStoragePath]).catch(removeError => {
+        console.warn('Unable to remove an unclaimed payment screenshot after a failed submission.', removeError);
+      });
+    }
     confirming = false;
     updateConfirmationControls();
   }
+}
+
+async function getPaymentSubmissionErrorMessage(error) {
+  if (error instanceof PaymentScreenshotUploadError) {
+    return error.message;
+  }
+  const invokeMessage = await getInvokeErrorMessage(
+    error,
+    'The payment confirmation request could not be submitted. Please try again.',
+  );
+  return invokeMessage;
 }
 
 async function copyUpiId() {

@@ -9,21 +9,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./cspl-design-system.css">
   <style>
-    :root{--ink:#2a211b;--muted:#786b63;--deep:#431407;--orange:#f97316;--line:#eee3da;--soft:#fff7ed;--green:#15803d}
+    :root{--ink:var(--cspl-ink,#292524);--muted:var(--cspl-muted,#78716c);--deep:var(--cspl-charcoal,#1c1917);--orange:var(--cspl-orange,#f97316);--line:var(--cspl-line-warm,#eee3da);--soft:var(--cspl-soft,#fff7ed);--green:var(--cspl-green-dark,#15803d)}
     *{box-sizing:border-box}
-    body{margin:0;background:#f7f5f2;color:var(--ink);font-family:'Manrope',Arial,sans-serif}
+    body{margin:0;background:var(--cspl-bg-warm,#f7f5f2);color:var(--ink);font-family:var(--cspl-font-ui,Manrope,sans-serif)}
     a{color:inherit}
     .wrap{width:min(1040px,92%);margin:auto}
-    header{background:#fffaf5;border-bottom:1px solid var(--line)}
+    header{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(28,25,23,.04)}
     .header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:14px}
     .brand{display:flex;align-items:center;gap:12px;color:var(--deep);font-weight:900;text-decoration:none}
     .brand img{width:54px;height:54px;object-fit:contain;border-radius:50%}
     .brand small{display:block;color:#9a3412;font-size:10px;margin-top:3px}
     .home-link{font-size:13px;font-weight:800;text-decoration:none}
     main{padding:42px 0 64px}
-    .payment-shell{overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 24px 60px #7c2d1214}
-    .hero{padding:30px clamp(20px,5vw,44px);background:linear-gradient(110deg,#431407,#9a3412);color:white}
+    .payment-shell{overflow:hidden;border:1px solid var(--line);border-radius:var(--cspl-radius-xl,24px);background:#fff;box-shadow:var(--cspl-shadow-lg)}
+    .hero{padding:30px clamp(20px,5vw,44px);background:linear-gradient(115deg,var(--deep) 0%,#431407 50%,#9a3412);color:white}
     .eyebrow{color:#fed7aa;font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
     h1{margin:9px 0 7px;font-size:clamp(25px,4vw,36px);line-height:1.2}
     .hero p{margin:0;color:#ffedd5;font-size:14px;line-height:1.7}
@@ -39,8 +40,8 @@
     .instructions ol{margin:8px 0 0;padding-left:20px}
     .payment-section-title{margin:0 0 14px;color:var(--deep);font-size:clamp(20px,3vw,25px);line-height:1.3}
     .qr-heading{margin:0 0 12px;color:var(--deep);font-size:14px}
-    .qr-card{margin-top:19px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff;text-align:center}
-    .qr-card img{display:block;width:min(100%,260px);height:auto;aspect-ratio:1;object-fit:contain;object-position:center;margin:0 auto 13px;border:1px solid var(--line);border-radius:12px;background:white}
+    .qr-card{margin-top:19px;padding:clamp(16px,4vw,24px);border:2px solid #fed7aa;border-radius:var(--cspl-radius-md,16px);background:linear-gradient(180deg,#fff 0%,var(--soft) 100%);text-align:center;box-shadow:var(--cspl-shadow-sm)}
+    .qr-card img{display:block;width:min(100%,420px);max-width:100%;height:auto;margin:0 auto 18px;border:2px solid var(--line);border-radius:14px;background:white;box-shadow:var(--cspl-shadow-md)}
     .upi-id{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
     .upi-label{color:var(--muted);font-size:12px;font-weight:800}
     .upi-id code{color:#9a3412;font-size:13px;font-weight:900;overflow-wrap:anywhere}
@@ -53,7 +54,8 @@
     .payment-screenshot input{display:block;width:100%;min-height:48px;padding:9px;border:1px solid #e5d8cd;border-radius:9px;background:#fff;font:inherit}
     .payment-screenshot-hint{margin:8px 0 0;color:var(--muted);font-size:14px}
     .payment-screenshot-preview{display:block;width:min(100%,360px);max-height:360px;object-fit:contain;object-position:center;margin:14px auto 0;border:1px solid var(--line);border-radius:10px;background:#fff}
-    .verify-button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--orange);color:white;font:900 14px 'Manrope',Arial,sans-serif;cursor:pointer;box-shadow:0 9px 22px #f9731638}
+    .verify-button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:var(--cspl-radius-sm,12px);background:var(--orange);color:white;font:800 14px var(--cspl-font-ui,Manrope,sans-serif);cursor:pointer;box-shadow:var(--cspl-shadow-orange);transition:transform .2s,background .2s}
+    .verify-button:not(:disabled):hover{transform:translateY(-1px);background:var(--cspl-orange-hover,#fb923c)}
     .verify-button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
     .confirmed,.notice{margin-top:18px;padding:16px;border-radius:13px;font-size:13px;line-height:1.7}
     .confirmed{border:1px solid #86efac;background:#dcfce7;color:#14532d;text-align:center}
@@ -87,7 +89,7 @@
     .payment-section-title{font-size:clamp(24px,3vw,32px);line-height:1.25}
     .qr-heading{font-size:18px;line-height:1.4}
     .qr-card{padding:clamp(14px,3vw,20px)}
-    .qr-card img{width:min(100%,280px);height:auto;aspect-ratio:1}
+    .qr-card img{width:min(100%,420px)}
     .upi-id{gap:10px}
     .upi-label,.upi-id code{font-size:16px}
     .copy-button,.verify-button{font-family:Manrope,'Tiro Devanagari Marathi',sans-serif;font-size:16px}
@@ -102,15 +104,21 @@
       .home-link{font-size:16px}
       .player-card{margin-bottom:18px}
     }
+    @media(max-width:720px){
+      .content{grid-template-columns:minmax(0,1fr)}
+      .qr-card img{width:100%;max-width:100%}
+    }
     @media(max-width:420px){
       .header-inner{gap:8px}
       .brand{gap:8px;font-size:14px}
       .brand img{width:44px;height:44px}
       .brand small{font-size:14px}
       .home-link{font-size:14px}
-      .content{padding:16px}
+      .content{padding:14px}
       .player-card div{padding:10px}
-      .qr-card img{width:min(100%,260px)}
+      .qr-card{padding:14px 10px}
+      .qr-card img{width:100%;max-width:100%;border-radius:12px}
+      .qr-heading{font-size:17px}
     }
   </style>
   <link rel="stylesheet" href="./footer.css">
@@ -130,20 +138,20 @@
       <div class="hero">
         <div class="eyebrow">CSPL 2027 • Secure manual payment</div>
         <h1 id="pageTitle">Complete Your Registration Payment</h1>
-        <p>Pay the ₹100 registration fee. Your payment will be verified manually by the CSPL admin team.</p>
+        <p>Pay the ₹199 registration fee. Your payment will be verified manually by the CSPL admin team.</p>
       </div>
       <div class="content">
         <div>
           <dl class="player-card">
             <div><dt>Registration Reference</dt><dd id="registrationReference">—</dd></div>
-            <div><dt>Registration Fee</dt><dd class="fee">₹100</dd></div>
+            <div><dt>Registration Fee</dt><dd class="fee">₹199</dd></div>
             <div><dt>Payment Status</dt><dd id="paymentStatus">Loading…</dd></div>
           </dl>
           <div class="instructions">
             <strong>Payment instructions</strong>
             <ol>
               <li>Scan the QR code using PhonePe, Google Pay or Paytm.</li>
-              <li>Pay exactly ₹100.</li>
+              <li>Pay exactly ₹199.</li>
               <li>Return to this website after successful payment.</li>
               <li>Click “I Have Completed Payment”.</li>
               <li>Wait for admin payment verification.</li>
@@ -152,7 +160,7 @@
         </div>
         <div>
           <section id="paymentMethods" hidden aria-labelledby="paymentSectionTitle">
-            <h2 class="payment-section-title" id="paymentSectionTitle">Registration Fee – ₹100</h2>
+            <h2 class="payment-section-title" id="paymentSectionTitle">Registration Fee – ₹199</h2>
             <div class="qr-card">
               <h2 class="qr-heading">Scan this QR code to pay</h2>
               <img id="upiQr" alt="Official CSPL 2027 UPI QR code" hidden>

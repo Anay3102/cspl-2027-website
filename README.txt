@@ -76,7 +76,7 @@ Registration and payment workflow
 
 UPI payment details
 -------------------
-PhonePe, Google Pay, and Paytm use the configured UPI ID and a ₹100 payment
+PhonePe, Google Pay, and Paytm use the configured UPI ID and a ₹199 payment
 link. Set VITE_UPI_ID as needed and optionally set VITE_UPI_QR_URL to display
 the official QR image. If no QR image is configured or it cannot be loaded,
 the payment page says the QR code will be available soon; UPI app links and
